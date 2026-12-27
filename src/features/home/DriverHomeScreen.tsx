@@ -21,6 +21,27 @@ export function DriverHomeScreen({
   const [activeRide, setActiveRide] = useState<RideRecord | null>(null);
   const [incomingRide, setIncomingRide] = useState<RideRecord | null>(null);
 
+  // Stream live GPS coordinates whenever driver is Online
+  useEffect(() => {
+    if (!online || !driver || !navigator.geolocation) return;
+    const socket = getDriverSocket();
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        driverApi.updateLocation(lat, lng, true).catch(() => {});
+        socket.emit('driver:location', {
+          driverId: driver.id,
+          lat,
+          lng,
+          rideId: activeRide?.id,
+        });
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [online, driver, activeRide?.id]);
+
   useEffect(() => {
     if (driver) {
       driverApi
