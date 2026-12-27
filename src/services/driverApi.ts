@@ -66,4 +66,15 @@ export const driverApi = {
       method: 'POST',
       body: JSON.stringify({ rideId, status }),
     }),
+
+  uploadKycDocument: (payload: {
+    docType: string;
+    fileName: string;
+    contentType: string;
+    base64Data: string;
+  }) =>
+    req<{ ok: boolean; document: { docType: string; fileName: string; uploadedAt: string } }>(
+      '/api/driver/kyc/upload',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
 };

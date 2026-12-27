@@ -1,6 +1,7 @@
-import { ArrowLeft, CheckCircle2, FileText, Upload } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FileText, Loader2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useDriverAuth } from '../../context/DriverAuthContext';
+import { driverApi } from '../../services/driverApi';
 
 interface DriverKycScreenProps {
   onBack: () => void;
@@ -13,13 +14,49 @@ const DOCS = [
   'Commercial Insurance',
 ];
 
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function DriverKycScreen({ onBack }: DriverKycScreenProps) {
   const { driver } = useDriverAuth();
   const [uploaded, setUploaded] = useState<Record<string, string>>({});
+  const [uploading, setUploading] = useState<Record<string, boolean>>({});
+  const [error, setError] = useState('');
 
-  const handleFile = (doc: string, file?: File) => {
+  const handleFile = async (doc: string, file?: File) => {
     if (!file) return;
-    setUploaded((prev) => ({ ...prev, [doc]: file.name }));
+    setError('');
+    if (file.size > 5 * 1024 * 1024) {
+      setError(`${doc}: file must be 5 MB or smaller.`);
+      return;
+    }
+
+    if (!driver) {
+      setUploaded((prev) => ({ ...prev, [doc]: `${file.name} (preview — sign in to upload)` }));
+      return;
+    }
+
+    setUploading((prev) => ({ ...prev, [doc]: true }));
+    try {
+      const base64Data = await fileToBase64(file);
+      await driverApi.uploadKycDocument({
+        docType: doc,
+        fileName: file.name,
+        contentType: file.type || 'image/jpeg',
+        base64Data,
+      });
+      setUploaded((prev) => ({ ...prev, [doc]: file.name }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Failed to upload ${doc}`);
+    } finally {
+      setUploading((prev) => ({ ...prev, [doc]: false }));
+    }
   };
 
   return (
@@ -49,9 +86,16 @@ export function DriverKycScreen({ onBack }: DriverKycScreenProps) {
         </div>
       )}
 
+      {error && (
+        <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+          {error}
+        </div>
+      )}
+
       <div className="space-y-3 overflow-y-auto">
         {DOCS.map((doc) => {
           const fileName = uploaded[doc];
+          const isBusy = Boolean(uploading[doc]);
           const isApproved = driver?.kycStatus === 'approved';
           return (
             <label
@@ -71,14 +115,20 @@ export function DriverKycScreen({ onBack }: DriverKycScreenProps) {
               </div>
               <input
                 type="file"
-                accept="image/*,.pdf"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
                 className="hidden"
+                disabled={isBusy}
                 onChange={(e) => handleFile(doc, e.target.files?.[0])}
               />
-              {isApproved || fileName ? (
+              {isBusy ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-[10.5px] font-semibold text-ink">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Uploading
+                </span>
+              ) : isApproved || fileName ? (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10.5px] font-semibold text-emerald-700">
                   <CheckCircle2 className="h-3 w-3" />
-                  {isApproved ? 'Verified' : 'Selected'}
+                  {isApproved ? 'Verified' : 'Uploaded'}
                 </span>
               ) : (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-[10.5px] font-semibold text-ink">
@@ -92,8 +142,7 @@ export function DriverKycScreen({ onBack }: DriverKycScreenProps) {
       </div>
 
       <p className="mt-auto rounded-2xl bg-mist p-4 text-xs text-slate-600">
-        Admins review and approve your KYC directly from the{' '}
-        <strong>AeroCab Admin Dashboard → Drivers</strong> drawer.
+        Uploaded files go securely to <strong>Supabase Storage</strong> (private bucket, signed admin links).
       </p>
     </div>
   );
