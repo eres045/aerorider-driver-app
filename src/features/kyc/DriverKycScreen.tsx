@@ -33,6 +33,12 @@ export function DriverKycScreen({ onBack }: DriverKycScreenProps) {
         </div>
       </div>
 
+      {driver?.kycStatus === 'rejected' && driver.kycReason && (
+        <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700">
+          <strong>Rejection note:</strong> {driver.kycReason}
+        </div>
+      )}
+
       <div className="space-y-3">
         {DOCS.map((doc) => (
           <div

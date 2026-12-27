@@ -4,6 +4,8 @@ import { DriverProfile } from '../types/driver';
 
 interface DriverAuthValue {
   driver: DriverProfile | null;
+  online: boolean;
+  setOnline: (value: boolean) => void;
   setSession: (token: string, driver: DriverProfile) => void;
   updateDriver: (patch: Partial<DriverProfile>) => void;
   logout: () => void;
@@ -13,10 +15,12 @@ const DriverAuthContext = createContext<DriverAuthValue | null>(null);
 
 export function DriverAuthProvider({ children }: { children: ReactNode }) {
   const [driver, setDriver] = useState<DriverProfile | null>(null);
+  const [online, setOnline] = useState(false);
 
   const setSession = (token: string, next: DriverProfile) => {
     setDriverToken(token);
     setDriver(next);
+    setOnline(next.status === 'Online');
   };
 
   const updateDriver = (patch: Partial<DriverProfile>) => {
@@ -26,10 +30,13 @@ export function DriverAuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setDriverToken(null);
     setDriver(null);
+    setOnline(false);
   };
 
   return (
-    <DriverAuthContext.Provider value={{ driver, setSession, updateDriver, logout }}>
+    <DriverAuthContext.Provider
+      value={{ driver, online, setOnline, setSession, updateDriver, logout }}
+    >
       {children}
     </DriverAuthContext.Provider>
   );

@@ -1,8 +1,9 @@
-import { FileCheck, History, Power, Star } from 'lucide-react';
+import { Check, FileCheck, History, Power, Star, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { GoogleMapView } from '../../components/ui/GoogleMapView';
 import { useDriverAuth } from '../../context/DriverAuthContext';
 import { driverApi } from '../../services/driverApi';
+import { getDriverSocket } from '../../services/socketClient';
 import { RideRecord } from '../../types/driver';
 
 interface DriverHomeScreenProps {
@@ -16,17 +17,30 @@ export function DriverHomeScreen({
   onOpenKyc,
   onOpenHistory,
 }: DriverHomeScreenProps) {
-  const { driver, updateDriver } = useDriverAuth();
-  const [online, setOnline] = useState(driver?.status === 'Online');
+  const { driver, online, setOnline, updateDriver } = useDriverAuth();
   const [activeRide, setActiveRide] = useState<RideRecord | null>(null);
+  const [incomingRide, setIncomingRide] = useState<RideRecord | null>(null);
 
   useEffect(() => {
-    if (!driver) return;
-    driverApi
-      .getActiveRide()
-      .then((res) => setActiveRide(res.ride))
-      .catch(() => {});
-  }, [driver]);
+    if (driver) {
+      driverApi
+        .getActiveRide()
+        .then((res) => setActiveRide(res.ride))
+        .catch(() => {});
+    }
+
+    const socket = getDriverSocket();
+    socket.emit('admin:join');
+    const onRideCreated = (ride: RideRecord) => {
+      if (online && !activeRide) {
+        setIncomingRide(ride);
+      }
+    };
+    socket.on('ride:created', onRideCreated);
+    return () => {
+      socket.off('ride:created', onRideCreated);
+    };
+  }, [driver, online, activeRide]);
 
   const toggleOnline = async () => {
     const next = !online;
@@ -40,8 +54,25 @@ export function DriverHomeScreen({
     }
   };
 
+  const handleAcceptIncoming = async () => {
+    if (!incomingRide) return;
+    if (driver) {
+      try {
+        const res = await driverApi.updateRideStatus(incomingRide.id, 'En Route');
+        setIncomingRide(null);
+        onOpenTrip(res.ride);
+        return;
+      } catch {
+        // fallback below if preview
+      }
+    }
+    const accepted = { ...incomingRide, status: 'En Route' as const };
+    setIncomingRide(null);
+    onOpenTrip(accepted);
+  };
+
   return (
-    <div className="flex h-full flex-col bg-canvas text-ink">
+    <div className="relative flex h-full flex-col bg-canvas text-ink">
       {/* Top Map Half */}
       <div className="relative h-[44%] w-full">
         <GoogleMapView center={{ lat: 12.9719, lng: 77.6101 }} zoom={15} />
@@ -80,7 +111,6 @@ export function DriverHomeScreen({
 
       {/* Bottom Bento Console */}
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto rounded-t-[28px] bg-canvas p-4">
-        {/* Earnings + Trips + Rating */}
         <div className="grid grid-cols-3 gap-2.5">
           <div className="rounded-2xl bg-blush p-3 text-center">
             <div className="text-[10px] font-semibold text-slate-500">Today</div>
@@ -103,7 +133,6 @@ export function DriverHomeScreen({
           </div>
         </div>
 
-        {/* Active Ride or Idle Card */}
         <div className="flex flex-1 flex-col justify-between rounded-[26px] bg-ink p-5 text-white shadow-xl">
           {activeRide ? (
             <>
@@ -136,13 +165,57 @@ export function DriverHomeScreen({
               </p>
               <p className="mt-1 text-xs text-white/60">
                 {online
-                  ? 'Live GPS is ready to sync with the AeroCab dispatch server.'
+                  ? 'Listening live via Socket.IO for incoming ride requests.'
                   : 'Tap Offline above to start receiving ride requests.'}
               </p>
             </div>
           )}
         </div>
       </div>
+
+      {/* Realtime Incoming Ride Request Popup */}
+      {incomingRide && (
+        <div className="absolute inset-x-3 bottom-3 z-30 rounded-[26px] border border-emerald-500/40 bg-ink p-5 text-white shadow-2xl">
+          <div className="flex items-start justify-between">
+            <div>
+              <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400">
+                New {incomingRide.vehicleType} Request
+              </span>
+              <h3 className="mt-1.5 text-lg font-bold">{incomingRide.riderName}</h3>
+              <p className="mt-0.5 text-xs text-white/70">
+                {incomingRide.pickup} → {incomingRide.drop}
+              </p>
+            </div>
+            <div className="text-right">
+              <div className="text-xl font-extrabold text-emerald-400">
+                ₹{incomingRide.fare}
+              </div>
+              <div className="text-[10px] text-white/60">
+                {incomingRide.distanceKm} km
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIncomingRide(null)}
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-white/10 text-xs font-bold text-white"
+            >
+              <X className="h-4 w-4" />
+              Reject
+            </button>
+            <button
+              type="button"
+              onClick={handleAcceptIncoming}
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-500 text-xs font-bold text-white shadow-lg"
+            >
+              <Check className="h-4 w-4" />
+              Accept
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

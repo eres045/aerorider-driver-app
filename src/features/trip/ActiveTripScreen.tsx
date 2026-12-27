@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Navigation } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ExternalLink, Navigation } from 'lucide-react';
 import { useState } from 'react';
 import { GoogleMapView } from '../../components/ui/GoogleMapView';
 import { driverApi } from '../../services/driverApi';
@@ -43,6 +43,15 @@ export function ActiveTripScreen({ ride, onBack, onUpdated }: ActiveTripScreenPr
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
+        <a
+          href={`https://www.google.com/maps/dir/?api=1&destination=${ride.pickupLat},${ride.pickupLng}`}
+          target="_blank"
+          rel="noreferrer"
+          className="absolute right-4 top-8 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-xs font-bold text-white shadow-md"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+          Navigate
+        </a>
       </div>
 
       <div className="rounded-t-[28px] bg-ink p-5">
