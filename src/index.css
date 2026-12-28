@@ -6,21 +6,28 @@
   html,
   body,
   #root {
+    height: 100%;
     min-height: 100%;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    overscroll-behavior: none;
   }
 }
 
+/* Full-bleed on every real phone & emulator screen */
 .phone-shell {
   width: 100%;
-  max-width: 396px;
   height: 100dvh;
-  max-height: 790px;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Centered phone preview frame on desktop/tablet only */
 @media (min-width: 640px) {
   .phone-shell {
-    height: min(780px, calc(100dvh - 36px));
+    max-width: 396px;
+    height: min(820px, calc(100dvh - 36px));
+    padding-top: 0;
+    padding-bottom: 0;
     border-radius: 42px;
     box-shadow:
       0 30px 90px rgba(0, 0, 0, 0.55),
