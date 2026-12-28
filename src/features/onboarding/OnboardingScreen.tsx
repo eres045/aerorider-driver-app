@@ -18,9 +18,9 @@ export function OnboardingScreen({ onStart }: OnboardingScreenProps) {
         <img
           src="/images/aerocab-logo-dark.png"
           alt="AeroRider"
-          className="h-9 w-auto object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+          className="h-6 w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
         />
-        <span className="rounded-full bg-emerald-500/25 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+        <span className="rounded-full bg-emerald-500/25 px-3.5 py-1.5 text-[11px] font-semibold leading-none text-emerald-300 backdrop-blur-md">
           Partner App
         </span>
       </div>
