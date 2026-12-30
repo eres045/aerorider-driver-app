@@ -14,6 +14,7 @@ export function DriverLoginScreen({ onBack, onSuccess }: DriverLoginScreenProps)
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+91');
   const [otp, setOtp] = useState('');
+  const [devHint, setDevHint] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -22,7 +23,8 @@ export function DriverLoginScreen({ onBack, onSuccess }: DriverLoginScreenProps)
     setError('');
     setLoading(true);
     try {
-      await driverApi.sendOtp(phone.trim());
+      const res = await driverApi.sendOtp(phone.trim());
+      if (res.devOtp) setDevHint(res.devOtp);
       setStep('otp');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send OTP');
@@ -87,6 +89,11 @@ export function DriverLoginScreen({ onBack, onSuccess }: DriverLoginScreenProps)
             placeholder="+919845011223"
             className="h-14 w-full rounded-2xl bg-white px-4 text-sm font-medium outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-ink"
           />
+          {devHint && (
+            <p className="rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-700">
+              Dev OTP: <strong>{devHint}</strong>
+            </p>
+          )}
           {error && (
             <p className="rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-600">
               {error}
@@ -111,6 +118,11 @@ export function DriverLoginScreen({ onBack, onSuccess }: DriverLoginScreenProps)
             placeholder="123456"
             className="h-14 w-full rounded-2xl bg-white px-4 text-center text-xl font-bold tracking-[0.4em] outline-none ring-1 ring-slate-200 focus:ring-2 focus:ring-ink"
           />
+          {devHint && (
+            <p className="rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-700">
+              Dev OTP: <strong>{devHint}</strong>
+            </p>
+          )}
           {error && (
             <p className="rounded-xl bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-600">
               {error}
