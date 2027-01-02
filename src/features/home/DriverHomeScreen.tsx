@@ -114,8 +114,8 @@ export function DriverHomeScreen({
 
   return (
     <div className="relative flex h-full flex-col bg-canvas text-ink">
-      {/* Top Map Half */}
-      <div className="relative h-[44%] w-full">
+      {/* Top Map Area — expands to fill all available space */}
+      <div className="relative min-h-[48%] flex-1 w-full">
         <GoogleMapView center={{ lat: 12.9719, lng: 77.6101 }} zoom={15} />
         <div className="absolute inset-x-4 top-8 flex items-center justify-between">
           <button
@@ -158,8 +158,8 @@ export function DriverHomeScreen({
         </div>
       </div>
 
-      {/* Bottom Driver Console — Clean unified surface (no empty black void) */}
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto rounded-t-[28px] bg-white px-4 pb-5 pt-3 shadow-[0_-8px_32px_rgba(15,23,42,0.06)]">
+      {/* Bottom Driver Console — snug to content (no dead white space) */}
+      <div className="relative z-10 -mt-5 shrink-0 flex flex-col gap-3 rounded-t-[28px] bg-white px-4 pb-6 pt-3 shadow-[0_-8px_32px_rgba(15,23,42,0.08)]">
         <div className="mx-auto h-1 w-10 rounded-full bg-slate-200" />
 
         {/* Unified KPI strip with hairline dividers */}
