@@ -35,4 +35,6 @@ export interface RideRecord {
   commission: number;
   paymentMethod: string;
   status: 'Pending' | 'En Route' | 'On Trip' | 'Completed' | 'Cancelled';
+  riderRating?: number;
+  driverRating?: number;
 }

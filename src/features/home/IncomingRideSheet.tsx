@@ -121,7 +121,7 @@ export function IncomingRideSheet({
         </div>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
           <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-          4.9
+          {(ride.riderRating ?? 5.0).toFixed(1)}
         </span>
       </div>
 
