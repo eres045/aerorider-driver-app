@@ -11,7 +11,8 @@ import { DriverScreen, RideRecord } from './types/driver';
 
 export default function App() {
   const { driver } = useDriverAuth();
-  const [screen, setScreen] = useState<DriverScreen>('onboarding');
+  const [screen, setScreen] = useState<DriverScreen>(driver ? 'home' : 'onboarding');
+  const [kycReturnTo, setKycReturnTo] = useState<'home' | 'profile'>('home');
   const [activeRide, setActiveRide] = useState<RideRecord | null>(null);
 
   return (
@@ -32,7 +33,10 @@ export default function App() {
               setActiveRide(ride);
               setScreen('active-trip');
             }}
-            onOpenKyc={() => setScreen('kyc')}
+            onOpenKyc={() => {
+              setKycReturnTo('home');
+              setScreen('kyc');
+            }}
             onOpenHistory={() => setScreen('history')}
             onOpenProfile={() => setScreen('profile')}
           />
@@ -40,7 +44,10 @@ export default function App() {
         {screen === 'profile' && (
           <DriverProfileScreen
             onBack={() => setScreen('home')}
-            onOpenKyc={() => setScreen('kyc')}
+            onOpenKyc={() => {
+              setKycReturnTo('profile');
+              setScreen('kyc');
+            }}
             onLogout={() => setScreen('login')}
           />
         )}
@@ -51,7 +58,7 @@ export default function App() {
             onUpdated={setActiveRide}
           />
         )}
-        {screen === 'kyc' && <DriverKycScreen onBack={() => setScreen('home')} />}
+        {screen === 'kyc' && <DriverKycScreen onBack={() => setScreen(kycReturnTo)} />}
         {screen === 'history' && (
           <DriverHistoryScreen onBack={() => setScreen('home')} />
         )}
