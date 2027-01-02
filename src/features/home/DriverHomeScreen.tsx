@@ -45,13 +45,26 @@ export function DriverHomeScreen({
   }, [online, driver, activeRide?.id]);
 
   useEffect(() => {
-    if (driver) {
-      driverApi
-        .getActiveRide()
-        .then((res) => setActiveRide(res.ride))
-        .catch(() => {});
-    }
+    if (!driver?.id) return;
+    driverApi
+      .getActiveRide()
+      .then((res) => setActiveRide(res.ride))
+      .catch(() => {});
 
+    driverApi
+      .getRideHistory()
+      .then((res) => {
+        const completed = res.rides.filter((r) => r.status === 'Completed');
+        const earningsToday = completed.reduce(
+          (sum, r) => sum + Math.max(0, r.fare - (r.commission ?? 0)),
+          0
+        );
+        updateDriver({ earningsToday, totalTrips: completed.length });
+      })
+      .catch(() => {});
+  }, [driver?.id]);
+
+  useEffect(() => {
     const socket = getDriverSocket();
     socket.emit('admin:join');
     const onRideCreated = (ride: RideRecord) => {
@@ -63,7 +76,7 @@ export function DriverHomeScreen({
     return () => {
       socket.off('ride:created', onRideCreated);
     };
-  }, [driver, online, activeRide]);
+  }, [online, activeRide]);
 
   const toggleOnline = async () => {
     const next = !online;
