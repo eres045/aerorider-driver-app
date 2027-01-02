@@ -1,4 +1,4 @@
-import { Check, FileCheck, History, Power, Star, X } from 'lucide-react';
+import { Check, FileCheck, History, Power, Star, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { GoogleMapView } from '../../components/ui/GoogleMapView';
 import { useDriverAuth } from '../../context/DriverAuthContext';
@@ -10,12 +10,14 @@ interface DriverHomeScreenProps {
   onOpenTrip: (ride: RideRecord) => void;
   onOpenKyc: () => void;
   onOpenHistory: () => void;
+  onOpenProfile: () => void;
 }
 
 export function DriverHomeScreen({
   onOpenTrip,
   onOpenKyc,
   onOpenHistory,
+  onOpenProfile,
 }: DriverHomeScreenProps) {
   const { driver, online, setOnline, updateDriver } = useDriverAuth();
   const [activeRide, setActiveRide] = useState<RideRecord | null>(null);
@@ -125,6 +127,14 @@ export function DriverHomeScreen({
               title="Trip History"
             >
               <History className="h-4 w-4 text-ink" />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-md"
+              title="Partner Profile"
+            >
+              <User className="h-4 w-4 text-ink" />
             </button>
           </div>
         </div>

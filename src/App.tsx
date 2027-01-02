@@ -5,6 +5,7 @@ import { DriverHistoryScreen } from './features/history/DriverHistoryScreen';
 import { DriverHomeScreen } from './features/home/DriverHomeScreen';
 import { DriverKycScreen } from './features/kyc/DriverKycScreen';
 import { OnboardingScreen } from './features/onboarding/OnboardingScreen';
+import { DriverProfileScreen } from './features/profile/DriverProfileScreen';
 import { ActiveTripScreen } from './features/trip/ActiveTripScreen';
 import { DriverScreen, RideRecord } from './types/driver';
 
@@ -33,6 +34,14 @@ export default function App() {
             }}
             onOpenKyc={() => setScreen('kyc')}
             onOpenHistory={() => setScreen('history')}
+            onOpenProfile={() => setScreen('profile')}
+          />
+        )}
+        {screen === 'profile' && (
+          <DriverProfileScreen
+            onBack={() => setScreen('home')}
+            onOpenKyc={() => setScreen('kyc')}
+            onLogout={() => setScreen('login')}
           />
         )}
         {screen === 'active-trip' && activeRide && (

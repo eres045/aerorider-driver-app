@@ -4,7 +4,8 @@ export type DriverScreen =
   | 'home'
   | 'active-trip'
   | 'kyc'
-  | 'history';
+  | 'history'
+  | 'profile';
 
 export interface DriverProfile {
   id: string;
